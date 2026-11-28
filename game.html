@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minesweeper — WanXi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #f8f9fb;
+      --surface:   #ffffff;
+      --border:    #e8eaed;
+      --text:      #1a1a2e;
+      --muted:     #6b7280;
+      --g1:        #6c63ff;
+      --g2:        #f72585;
+      --g3:        #4cc9f0;
+      --gradient:  linear-gradient(135deg, var(--g1), var(--g2));
+      --gradient3: linear-gradient(135deg, var(--g1), var(--g2), var(--g3));
+      --radius:    10px;
+      --t:         .18s ease;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      background: rgba(248,249,251,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 1.3rem;
+      text-decoration: none; color: var(--text);
+    }
+    .nav-logo span { color: var(--g1); }
+    .nav-back {
+      display: flex; align-items: center; gap: 6px;
+      text-decoration: none; color: var(--muted);
+      font-size: .9rem; font-weight: 500;
+      transition: color var(--t);
+    }
+    .nav-back:hover { color: var(--g1); }
+
+    /* ── Page layout ── */
+    main {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; padding: 36px 16px 60px;
+      gap: 28px;
+    }
+
+    /* ── Header ── */
+    .page-header { text-align: center; }
+    .page-header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 800; letter-spacing: -1px;
+    }
+    .page-header h1 span {
+      background: var(--gradient); -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .page-header p { color: var(--muted); margin-top: 8px; font-size: .95rem; }
+
+    /* ── Difficulty selector ── */
+    .difficulty-row {
+      display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+    }
+    .diff-btn {
+      padding: 9px 22px; border-radius: 99px;
+      border: 2px solid var(--border);
+      background: var(--surface); color: var(--muted);
+      font-family: 'Inter', sans-serif; font-weight: 600; font-size: .88rem;
+      cursor: pointer; transition: var(--t);
+    }
+    .diff-btn:hover { border-color: var(--g1); color: var(--g1); }
+    .diff-btn.active {
+      background: var(--gradient); color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 16px rgba(108,99,255,.35);
+    }
+
+    /* ── HUD ── */
+    .hud {
+      display: flex; align-items: center; gap: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 28px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.06);
+      flex-wrap: wrap; justify-content: center;
+    }
+    .hud-item {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      min-width: 72px;
+    }
+    .hud-label { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+    .hud-value {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1.5rem; font-weight: 400;
+      background: var(--gradient); -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; background-clip: text;
+      min-width: 3ch; text-align: center;
+    }
+    .hud-sep { width: 1px; height: 40px; background: var(--border); }
+
+    .reset-btn {
+      padding: 10px 20px; border-radius: 99px;
+      background: var(--gradient); color: #fff;
+      border: none; font-family: 'Inter', sans-serif;
+      font-weight: 600; font-size: 1.1rem; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(108,99,255,.35);
+      transition: transform var(--t), box-shadow var(--t);
+    }
+    .reset-btn:hover { transform: scale(1.08); box-shadow: 0 6px 20px rgba(108,99,255,.5); }
+
+    /* ── Board wrapper ── */
+    .board-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+      overflow: auto; max-width: 100%;
+    }
+
+    /* ── Grid ── */
+    #board {
+      display: grid;
+      gap: 3px;
+      user-select: none;
+    }
+
+    /* ── Cell ── */
+    .cell {
+      width: 36px; height: 36px;
+      border-radius: 7px;
+      border: none; cursor: pointer;
+      font-family: 'Space Grotesk', monospace;
+      font-weight: 700; font-size: .95rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .1s ease, box-shadow .1s ease, background var(--t);
+      position: relative; overflow: hidden;
+      background: #f0f1f5;
+    }
+    .cell::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--gradient3);
+      opacity: 0;
+      transition: opacity var(--t);
+    }
+    .cell.hidden { background: #e8eaed; }
+    .cell.hidden:hover {
+      background: #dde0e8;
+      transform: scale(1.07);
+      box-shadow: 0 4px 12px rgba(108,99,255,.2);
+    }
+    .cell.hidden:hover::before { opacity: .08; }
+    .cell.hidden:active { transform: scale(.96); }
+
+    .cell.flagged {
+      background: linear-gradient(135deg, #fff3cd, #ffe8a0);
+      border: 1.5px solid #f8961e;
+    }
+    .cell.flagged::after { content: '🚩'; font-size: 1rem; }
+
+    .cell.question {
+      background: linear-gradient(135deg, #e8f4fd, #c8e6f5);
+      border: 1.5px solid #4cc9f0;
+    }
+    .cell.question::after { content: '❓'; font-size: .9rem; }
+
+    .cell.revealed {
+      background: #f8f9fb;
+      cursor: default;
+    }
+    .cell.revealed:hover { transform: none; box-shadow: none; }
+
+    .cell.mine {
+      background: linear-gradient(135deg, #ff6b6b, #f72585) !important;
+      animation: boom .3s ease forwards;
+    }
+    .cell.mine::after { content: '💣'; font-size: 1.1rem; }
+
+    .cell.mine-revealed {
+      background: #ffe0e0 !important;
+    }
+    .cell.mine-revealed::after { content: '💣'; font-size: 1rem; }
+
+    .cell.wrong-flag {
+      background: #ffe0e0 !important;
+    }
+    .cell.wrong-flag::after { content: '❌'; font-size: 1rem; }
+
+    @keyframes boom {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.4); }
+      100% { transform: scale(1); }
+    }
+
+    /* Number colours */
+    .n1 { color: #4361ee; }
+    .n2 { color: #2ecc71; }
+    .n3 { color: #e74c3c; }
+    .n4 { color: #6c63ff; }
+    .n5 { color: #c0392b; }
+    .n6 { color: #1abc9c; }
+    .n7 { color: #f72585; }
+    .n8 { color: #555; }
+
+    /* ── Overlay (win / lose) ── */
+    .overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(26,26,46,.55);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s ease;
+    }
+    .overlay.show { opacity: 1; pointer-events: all; }
+
+    .overlay-box {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 48px 56px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+      transform: scale(.85);
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+      max-width: 90vw;
+    }
+    .overlay.show .overlay-box { transform: scale(1); }
+
+    .overlay-emoji { font-size: 4rem; margin-bottom: 12px; }
+    .overlay-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem; font-weight: 800; letter-spacing: -1px;
+      background: var(--gradient); -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 8px;
+    }
+    .overlay-msg { color: var(--muted); margin-bottom: 28px; font-size: 1rem; }
+    .overlay-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .overlay-btn {
+      padding: 12px 28px; border-radius: 99px; border: none;
+      font-family: 'Inter', sans-serif; font-weight: 600; font-size: .95rem;
+      cursor: pointer; transition: transform var(--t), box-shadow var(--t);
+    }
+    .overlay-btn.primary {
+      background: var(--gradient); color: #fff;
+      box-shadow: 0 4px 16px rgba(108,99,255,.35);
+    }
+    .overlay-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,.5); }
+    .overlay-btn.secondary {
+      background: var(--bg); color: var(--text);
+      border: 2px solid var(--border);
+    }
+    .overlay-btn.secondary:hover { border-color: var(--g1); color: var(--g1); }
+
+    /* ── Best times ── */
+    .best-row {
+      display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    }
+    .best-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 20px; text-align: center;
+      min-width: 90px;
+    }
+    .best-label { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+    .best-value {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1.2rem;
+      background: var(--gradient); -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+      font-size: .82rem; color: var(--muted);
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; padding: 20px;
+      font-size: .82rem; color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    footer strong { color: var(--g1); }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav>
+    <a class="nav-logo" href="index.html">WanXi<span>.</span></a>
+    <a class="nav-back" href="index.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to portfolio
+    </a>
+  </nav>
+
+  <!-- Main -->
+  <main>
+    <div class="page-header">
+      <h1>💣 <span>Minesweeper</span></h1>
+      <p>Left-click to reveal · Right-click to flag · Middle-click / double-right to mark ?</p>
+    </div>
+
+    <!-- Difficulty -->
+    <div class="difficulty-row">
+      <button class="diff-btn active" data-diff="easy">🌱 Easy (9×9, 10)</button>
+      <button class="diff-btn" data-diff="medium">🔥 Medium (16×16, 40)</button>
+      <button class="diff-btn" data-diff="hard">💀 Hard (30×16, 99)</button>
+    </div>
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-item">
+        <span class="hud-label">💣 Mines</span>
+        <span class="hud-value" id="mine-count">010</span>
+      </div>
+      <div class="hud-sep"></div>
+      <button class="reset-btn" id="reset-btn" title="New game">😊</button>
+      <div class="hud-sep"></div>
+      <div class="hud-item">
+        <span class="hud-label">⏱ Time</span>
+        <span class="hud-value" id="timer">000</span>
+      </div>
+    </div>
+
+    <!-- Board -->
+    <div class="board-wrap">
+      <div id="board"></div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item"><span>🖱️ Left click</span> — Reveal cell</div>
+      <div class="legend-item"><span>🖱️ Right click</span> — Flag 🚩 / Mark ❓</div>
+      <div class="legend-item"><span>🖱️ Chord click</span> — Auto-reveal neighbours</div>
+    </div>
+
+    <!-- Best times -->
+    <div class="best-row" id="best-row">
+      <div class="best-card"><div class="best-label">🌱 Easy</div><div class="best-value" id="best-easy">—</div></div>
+      <div class="best-card"><div class="best-label">🔥 Medium</div><div class="best-value" id="best-medium">—</div></div>
+      <div class="best-card"><div class="best-label">💀 Hard</div><div class="best-value" id="best-hard">—</div></div>
+    </div>
+  </main>
+
+  <!-- Win / Lose overlay -->
+  <div class="overlay" id="overlay">
+    <div class="overlay-box">
+      <div class="overlay-emoji" id="ov-emoji"></div>
+      <div class="overlay-title" id="ov-title"></div>
+      <div class="overlay-msg"  id="ov-msg"></div>
+      <div class="overlay-actions">
+        <button class="overlay-btn primary" id="ov-replay">Play Again</button>
+        <button class="overlay-btn secondary" id="ov-close">Keep Looking</button>
+      </div>
+    </div>
+  </div>
+
+  <footer><p>Built by <strong>WanXi</strong> · <a href="index.html" style="color:var(--g1);text-decoration:none;">Back to Portfolio</a></p></footer>
+
+<script>
+/* ══════════════════════════════════════════
+   MINESWEEPER ENGINE
+   ══════════════════════════════════════════ */
+
+const CONFIGS = {
+  easy:   { rows: 9,  cols: 9,  mines: 10 },
+  medium: { rows: 16, cols: 16, mines: 40 },
+  hard:   { rows: 16, cols: 30, mines: 99 },
+};
+
+const CELL_STATE = { HIDDEN: 0, REVEALED: 1, FLAGGED: 2, QUESTION: 3 };
+const NUM_COLORS = ['','n1','n2','n3','n4','n5','n6','n7','n8'];
+
+let cfg, grid, state, flagCount, timer, elapsed, gameOver, firstClick, started;
+
+// ── DOM refs ────────────────────────────────────────────────
+const boardEl    = document.getElementById('board');
+const mineEl     = document.getElementById('mine-count');
+const timerEl    = document.getElementById('timer');
+const resetBtn   = document.getElementById('reset-btn');
+const overlay    = document.getElementById('overlay');
+const ovEmoji    = document.getElementById('ov-emoji');
+const ovTitle    = document.getElementById('ov-title');
+const ovMsg      = document.getElementById('ov-msg');
+const ovReplay   = document.getElementById('ov-replay');
+const ovClose    = document.getElementById('ov-close');
+const diffBtns   = document.querySelectorAll('.diff-btn');
+const bestEls    = { easy: document.getElementById('best-easy'), medium: document.getElementById('best-medium'), hard: document.getElementById('best-hard') };
+
+let currentDiff = 'easy';
+
+// ── Init ────────────────────────────────────────────────────
+function newGame(diff = currentDiff) {
+  currentDiff = diff;
+  cfg = CONFIGS[diff];
+  clearInterval(timer);
+  elapsed   = 0;
+  gameOver  = false;
+  firstClick= true;
+  started   = false;
+  flagCount = 0;
+
+  // Build data
+  grid  = Array.from({ length: cfg.rows }, () => Array(cfg.cols).fill(false)); // mine map
+  state = Array.from({ length: cfg.rows }, () => Array(cfg.cols).fill(CELL_STATE.HIDDEN));
+
+  updateMineCount();
+  updateTimer();
+  resetBtn.textContent = '😊';
+  renderBoard();
+  loadBests();
+}
+
+// Place mines after first click (avoid instant death)
+function placeMines(safeR, safeC) {
+  const safe = new Set();
+  for (let dr = -1; dr <= 1; dr++)
+    for (let dc = -1; dc <= 1; dc++) {
+      const nr = safeR+dr, nc = safeC+dc;
+      if (nr>=0&&nr<cfg.rows&&nc>=0&&nc<cfg.cols) safe.add(nr*cfg.cols+nc);
+    }
+  let placed = 0;
+  while (placed < cfg.mines) {
+    const idx = Math.floor(Math.random() * cfg.rows * cfg.cols);
+    if (!safe.has(idx) && !grid[Math.floor(idx/cfg.cols)][idx%cfg.cols]) {
+      grid[Math.floor(idx/cfg.cols)][idx%cfg.cols] = true;
+      placed++;
+    }
+  }
+}
+
+// Count adjacent mines
+function adjMines(r, c) {
+  let count = 0;
+  for (let dr=-1; dr<=1; dr++)
+    for (let dc=-1; dc<=1; dc++) {
+      const nr=r+dr, nc=c+dc;
+      if ((dr||dc) && nr>=0&&nr<cfg.rows&&nc>=0&&nc<cfg.cols && grid[nr][nc]) count++;
+    }
+  return count;
+}
+
+// ── Render ──────────────────────────────────────────────────
+function renderBoard() {
+  boardEl.style.gridTemplateColumns = `repeat(${cfg.cols}, 36px)`;
+  boardEl.innerHTML = '';
+  for (let r = 0; r < cfg.rows; r++) {
+    for (let c = 0; c < cfg.cols; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.r = r; cell.dataset.c = c;
+      applyCell(cell, r, c);
+      cell.addEventListener('click',       onLeft);
+      cell.addEventListener('contextmenu', onRight);
+      cell.addEventListener('mousedown',   onMiddle);
+      boardEl.appendChild(cell);
+    }
+  }
+}
+
+function applyCell(el, r, c) {
+  const s = state[r][c];
+  el.className = 'cell';
+  el.textContent = '';
+  el.style.cssText = '';
+
+  if (s === CELL_STATE.HIDDEN) {
+    el.classList.add('hidden');
+  } else if (s === CELL_STATE.FLAGGED) {
+    el.classList.add('flagged');
+  } else if (s === CELL_STATE.QUESTION) {
+    el.classList.add('question');
+  } else { // REVEALED
+    el.classList.add('revealed');
+    if (grid[r][c]) {
+      // Should not happen during play (handled by gameOver)
+    } else {
+      const n = adjMines(r, c);
+      if (n > 0) {
+        el.textContent = n;
+        el.classList.add(NUM_COLORS[n]);
+      }
+    }
+  }
+}
+
+function updateCell(r, c) {
+  const idx = r * cfg.cols + c;
+  const el = boardEl.children[idx];
+  if (el) applyCell(el, r, c);
+}
+
+// ── Interactions ────────────────────────────────────────────
+function onLeft(e) {
+  if (gameOver) return;
+  const r = +this.dataset.r, c = +this.dataset.c;
+  if (state[r][c] === CELL_STATE.FLAGGED || state[r][c] === CELL_STATE.QUESTION) return;
+  if (state[r][c] === CELL_STATE.REVEALED) { chord(r, c); return; }
+
+  if (firstClick) {
+    firstClick = false;
+    placeMines(r, c);
+    startTimer();
+  }
+  reveal(r, c);
+  checkWin();
+}
+
+function onRight(e) {
+  e.preventDefault();
+  if (gameOver) return;
+  const r = +this.dataset.r, c = +this.dataset.c;
+  if (state[r][c] === CELL_STATE.REVEALED) return;
+
+  if (state[r][c] === CELL_STATE.HIDDEN) {
+    state[r][c] = CELL_STATE.FLAGGED; flagCount++;
+  } else if (state[r][c] === CELL_STATE.FLAGGED) {
+    state[r][c] = CELL_STATE.QUESTION; flagCount--;
+  } else {
+    state[r][c] = CELL_STATE.HIDDEN;
+  }
+  updateCell(r, c);
+  updateMineCount();
+}
+
+function onMiddle(e) {
+  if (e.button === 1) { e.preventDefault(); chord(+this.dataset.r, +this.dataset.c); }
+}
+
+// Chord: if revealed and flags around = mine count, reveal rest
+function chord(r, c) {
+  if (state[r][c] !== CELL_STATE.REVEALED) return;
+  const n = adjMines(r, c);
+  let flags = 0;
+  const neighbours = [];
+  for (let dr=-1; dr<=1; dr++)
+    for (let dc=-1; dc<=1; dc++) {
+      const nr=r+dr, nc=c+dc;
+      if ((dr||dc) && nr>=0&&nr<cfg.rows&&nc>=0&&nc<cfg.cols) {
+        if (state[nr][nc] === CELL_STATE.FLAGGED) flags++;
+        else if (state[nr][nc] === CELL_STATE.HIDDEN) neighbours.push([nr,nc]);
+      }
+    }
+  if (flags === n) { neighbours.forEach(([nr,nc]) => reveal(nr,nc)); checkWin(); }
+}
+
+// Flood-fill reveal
+function reveal(r, c) {
+  if (r<0||r>=cfg.rows||c<0||c>=cfg.cols) return;
+  if (state[r][c] !== CELL_STATE.HIDDEN) return;
+
+  if (grid[r][c]) { // Hit a mine!
+    state[r][c] = CELL_STATE.REVEALED;
+    updateCell(r, c);
+    boardEl.children[r*cfg.cols+c].classList.add('mine');
+    endGame(false, r, c);
+    return;
+  }
+
+  state[r][c] = CELL_STATE.REVEALED;
+  updateCell(r, c);
+
+  if (adjMines(r, c) === 0) {
+    for (let dr=-1; dr<=1; dr++)
+      for (let dc=-1; dc<=1; dc++)
+        if (dr||dc) reveal(r+dr, c+dc);
+  }
+}
+
+// ── Timer ───────────────────────────────────────────────────
+function startTimer() {
+  if (started) return; started = true;
+  timer = setInterval(() => {
+    elapsed = Math.min(elapsed + 1, 999);
+    updateTimer();
+  }, 1000);
+}
+function updateTimer() { timerEl.textContent = String(elapsed).padStart(3,'0'); }
+function updateMineCount() { mineEl.textContent = String(Math.max(cfg.mines - flagCount, 0)).padStart(3,'0'); }
+
+// ── Win / Lose ───────────────────────────────────────────────
+function checkWin() {
+  let hidden = 0;
+  for (let r=0;r<cfg.rows;r++)
+    for (let c=0;c<cfg.cols;c++)
+      if (state[r][c] !== CELL_STATE.REVEALED) hidden++;
+  if (hidden === cfg.mines) endGame(true);
+}
+
+function endGame(won, bombrR, bombC) {
+  clearInterval(timer);
+  gameOver = true;
+  resetBtn.textContent = won ? '😎' : '😵';
+
+  if (won) {
+    // Flag all remaining
+    for (let r=0;r<cfg.rows;r++)
+      for (let c=0;c<cfg.cols;c++)
+        if (grid[r][c] && state[r][c] !== CELL_STATE.REVEALED) {
+          state[r][c] = CELL_STATE.FLAGGED; updateCell(r,c);
+        }
+    saveBest();
+    setTimeout(() => showOverlay(true), 400);
+  } else {
+    // Reveal all mines, mark wrong flags
+    for (let r=0;r<cfg.rows;r++)
+      for (let c=0;c<cfg.cols;c++) {
+        const el = boardEl.children[r*cfg.cols+c];
+        if (grid[r][c] && state[r][c] !== CELL_STATE.FLAGGED && state[r][c] !== CELL_STATE.REVEALED) {
+          el.className='cell mine-revealed';
+        } else if (!grid[r][c] && state[r][c] === CELL_STATE.FLAGGED) {
+          el.className='cell wrong-flag';
+        }
+      }
+    setTimeout(() => showOverlay(false), 700);
+  }
+}
+
+// ── Overlay ─────────────────────────────────────────────────
+function showOverlay(won) {
+  if (won) {
+    ovEmoji.textContent = '🎉';
+    ovTitle.textContent = 'You Won!';
+    ovMsg.textContent   = `Cleared in ${elapsed}s — nice work!`;
+  } else {
+    ovEmoji.textContent = '💥';
+    ovTitle.textContent = 'Boom!';
+    ovMsg.textContent   = `Better luck next time. Try again?`;
+  }
+  overlay.classList.add('show');
+}
+function hideOverlay() { overlay.classList.remove('show'); }
+
+ovReplay.addEventListener('click', () => { hideOverlay(); newGame(); });
+ovClose.addEventListener('click',  hideOverlay);
+overlay.addEventListener('click',  e => { if (e.target === overlay) hideOverlay(); });
+
+// ── Best times ───────────────────────────────────────────────
+function saveBest() {
+  const key = `ms-best-${currentDiff}`;
+  const prev = localStorage.getItem(key);
+  if (!prev || elapsed < +prev) localStorage.setItem(key, elapsed);
+  loadBests();
+}
+function loadBests() {
+  ['easy','medium','hard'].forEach(d => {
+    const v = localStorage.getItem(`ms-best-${d}`);
+    bestEls[d].textContent = v ? v+'s' : '—';
+  });
+}
+
+// ── Difficulty buttons ───────────────────────────────────────
+diffBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    diffBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    newGame(btn.dataset.diff);
+  });
+});
+
+// ── Reset button ─────────────────────────────────────────────
+resetBtn.addEventListener('click', () => newGame());
+
+// ── Kick off ─────────────────────────────────────────────────
+newGame('easy');
+</script>
+</body>
+</html>
