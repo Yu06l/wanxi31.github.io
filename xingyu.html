@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xing Yu — WanXi 最聪明最天才的朋友</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0b0a1f;
+      --surface: rgba(255,255,255,.06);
+      --border: rgba(255,255,255,.12);
+      --text: #f4f2ff;
+      --muted: #b8b4d9;
+      --gold: #ffd166;
+      --g1: #6c63ff;
+      --g2: #f72585;
+      --g3: #4cc9f0;
+      --gradient: linear-gradient(135deg, var(--g1), var(--g2) 50%, var(--g3));
+      --gold-grad: linear-gradient(90deg, #ffe29a, #ffd166, #ffb347, #fff1c1, #ffd166);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Serif SC', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── Background: stars + aurora ── */
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .aurora span {
+      position: absolute; border-radius: 50%; filter: blur(110px); opacity: .45;
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+    .aurora span:nth-child(1) { width: 560px; height: 560px; background: var(--g1); top: -160px; left: -120px; }
+    .aurora span:nth-child(2) { width: 460px; height: 460px; background: var(--g2); top: 30%; right: -160px; animation-delay: -5s; }
+    .aurora span:nth-child(3) { width: 420px; height: 420px; background: var(--g3); bottom: -160px; left: 25%; animation-delay: -9s; }
+    @keyframes drift { to { transform: translate(60px, -40px) scale(1.15); } }
+
+    main { position: relative; z-index: 1; }
+
+    /* ── Top bar ── */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 24px;
+      background: rgba(11,10,31,.55); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar a {
+      color: var(--muted); text-decoration: none; font-weight: 500; font-size: .95rem;
+      display: inline-flex; align-items: center; gap: 8px; transition: color .3s;
+    }
+    .topbar a:hover { color: #fff; }
+    .topbar .logo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #fff; font-size: 1.2rem; }
+    .topbar .logo b { color: var(--gold); }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      padding: 120px 20px 80px;
+    }
+    .crown { font-size: 4.5rem; animation: bob 3s ease-in-out infinite; filter: drop-shadow(0 0 24px rgba(255,209,102,.6)); }
+    @keyframes bob { 50% { transform: translateY(-14px) rotate(-6deg); } }
+
+    .eyebrow {
+      margin-top: 18px; padding: 8px 20px; border-radius: 99px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: .95rem; color: var(--muted); letter-spacing: .5px;
+    }
+    .hero h1 {
+      font-family: 'Noto Serif SC', serif; font-weight: 900;
+      font-size: clamp(1.6rem, 4.5vw, 3rem); margin-top: 28px; letter-spacing: 2px;
+    }
+    .name {
+      font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+      font-size: clamp(4rem, 15vw, 10rem); line-height: 1.2; padding: 0 .08em .12em; margin: 6px 0 12px;
+      background: var(--gold-grad); background-size: 300% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: shimmer 5s linear infinite;
+      filter: drop-shadow(0 6px 40px rgba(255,209,102,.35));
+    }
+    @keyframes shimmer { to { background-position: 300% 0; } }
+
+    .tagline { font-size: clamp(1rem, 2.2vw, 1.25rem); color: var(--muted); max-width: 640px; }
+    .tagline em { color: #fff; font-style: normal; font-weight: 600; }
+
+    .hero-actions { margin-top: 40px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+    .btn {
+      padding: 14px 30px; border-radius: 99px; font-weight: 600; font-size: 1rem;
+      border: none; cursor: pointer; text-decoration: none; transition: transform .25s, box-shadow .25s;
+      font-family: inherit;
+    }
+    .btn-gold { background: var(--gold-grad); background-size: 200% 100%; color: #3a2600; box-shadow: 0 10px 30px rgba(255,209,102,.35); }
+    .btn-gold:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 16px 40px rgba(255,209,102,.5); }
+    .btn-ghost { background: var(--surface); color: #fff; border: 1px solid var(--border); }
+    .btn-ghost:hover { transform: translateY(-3px); background: rgba(255,255,255,.12); }
+
+    /* ── Marquee ── */
+    .marquee {
+      overflow: hidden; border-block: 1px solid var(--border);
+      background: rgba(255,255,255,.03); padding: 18px 0;
+    }
+    .marquee-track { display: flex; gap: 48px; width: max-content; animation: scroll 30s linear infinite; }
+    .marquee-track span { white-space: nowrap; font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; color: var(--muted); }
+    .marquee-track span::before { content: '✦ '; color: var(--gold); }
+    @keyframes scroll { to { transform: translateX(-50%); } }
+
+    /* ── Sections ── */
+    .section { max-width: 1100px; margin: 0 auto; padding: 110px 20px; }
+    .label {
+      display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+      background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .title { font-family: 'Noto Serif SC', serif; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 900; margin: 8px 0 14px; }
+    .desc { color: var(--muted); max-width: 640px; }
+    .center { text-align: center; }
+    .center .desc { margin: 0 auto; }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 48px; }
+    .stat {
+      padding: 30px 24px; border-radius: 22px; text-align: center;
+      background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(10px);
+    }
+    .stat-num {
+      font-family: 'Space Grotesk', sans-serif; font-size: 3rem; font-weight: 700; line-height: 1;
+      background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .stat-label { margin-top: 10px; color: var(--muted); font-size: .95rem; }
+
+    /* Praise cards */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-top: 52px; }
+    .card {
+      position: relative; padding: 32px 28px; border-radius: 24px;
+      background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(12px);
+      transition: transform .35s, border-color .35s, box-shadow .35s; overflow: hidden;
+    }
+    .card::before {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+      background: var(--gradient); opacity: 0; transition: opacity .35s;
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+    }
+    .card:hover { transform: translateY(-8px); box-shadow: 0 24px 60px rgba(108,99,255,.25); }
+    .card:hover::before { opacity: 1; }
+    .card-icon {
+      width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center;
+      font-size: 1.7rem; background: rgba(255,255,255,.08); margin-bottom: 20px;
+    }
+    .card h3 { font-family: 'Noto Serif SC', serif; font-size: 1.3rem; margin-bottom: 10px; }
+    .card p { color: var(--muted); font-size: .98rem; }
+
+    /* Quote */
+    .quote-box {
+      margin-top: 20px; padding: 60px 40px; border-radius: 32px; text-align: center; position: relative;
+      background: linear-gradient(135deg, rgba(108,99,255,.18), rgba(247,37,133,.14), rgba(76,201,240,.16));
+      border: 1px solid var(--border);
+    }
+    .quote-box::before {
+      content: '“'; position: absolute; top: -10px; left: 30px; font-size: 9rem; line-height: 1;
+      font-family: 'Noto Serif SC', serif; color: rgba(255,209,102,.35);
+    }
+    .quote-box blockquote { font-family: 'Noto Serif SC', serif; font-size: clamp(1.25rem, 3vw, 1.9rem); font-weight: 700; line-height: 1.6; }
+    .quote-box cite { display: block; margin-top: 22px; color: var(--muted); font-style: normal; }
+
+    /* Compliment generator */
+    .generator {
+      margin-top: 48px; padding: 48px 32px; border-radius: 28px; text-align: center;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    #compliment {
+      font-family: 'Noto Serif SC', serif; font-size: clamp(1.2rem, 2.8vw, 1.6rem); font-weight: 700;
+      min-height: 4.4em; display: flex; align-items: center; justify-content: center; padding: 0 10px;
+      transition: opacity .3s, transform .3s;
+    }
+    #compliment.swap { opacity: 0; transform: translateY(10px); }
+    .counter { margin-top: 14px; color: var(--muted); font-size: .9rem; }
+    .counter b { color: var(--gold); }
+
+    footer { text-align: center; padding: 40px 20px 60px; color: var(--muted); font-size: .9rem; position: relative; z-index: 1; }
+    footer a { color: var(--gold); text-decoration: none; }
+
+    /* Reveal */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .8s ease, transform .8s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* Confetti */
+    .confetti { position: fixed; top: -20px; z-index: 50; pointer-events: none; font-size: 1.4rem; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .8; } }
+
+    @media (max-width: 600px) {
+      .section { padding: 80px 16px; }
+      .quote-box { padding: 48px 22px; }
+      .cards { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+  <div class="aurora"><span></span><span></span><span></span></div>
+
+  <header class="topbar">
+    <a class="logo" href="index.html">WanXi<b>.</b></a>
+    <a href="index.html">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      返回主页
+    </a>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="crown">👑</div>
+      <span class="eyebrow">✨ 官方认证 · 史上最强 · 无可争议 ✨</span>
+      <h1>WanXi 最聪明、最天才的朋友</h1>
+      <div class="name">Xing Yu</div>
+      <p class="tagline">一个让 <em>爱因斯坦想请教问题</em>、让 <em>ChatGPT 自愧不如</em>、让 <em>太阳都觉得自己不够耀眼</em> 的男人。</p>
+      <div class="hero-actions">
+        <a href="#praise" class="btn btn-gold">见证伟大 →</a>
+        <button class="btn btn-ghost" id="celebrate">🎉 为他欢呼</button>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee">
+      <div class="marquee-track" id="marquee"></div>
+    </div>
+
+    <!-- STATS -->
+    <section class="section center reveal">
+      <span class="label">Official Stats</span>
+      <h2 class="title">数据不会说谎</h2>
+      <p class="desc">经过 WanXi 本人严谨（并不）的科学测量，结果如下：</p>
+      <div class="stats">
+        <div class="stat"><div class="stat-num">∞</div><div class="stat-label">智商 IQ</div></div>
+        <div class="stat"><div class="stat-num">200%</div><div class="stat-label">帅气指数</div></div>
+        <div class="stat"><div class="stat-num">0</div><div class="stat-label">解不开的难题</div></div>
+        <div class="stat"><div class="stat-num">No.1</div><div class="stat-label">WanXi 好友排行榜</div></div>
+      </div>
+    </section>
+
+    <!-- PRAISE CARDS -->
+    <section class="section reveal" id="praise">
+      <div class="center">
+        <span class="label">Hall of Fame</span>
+        <h2 class="title">Xing Yu 为什么这么强？</h2>
+        <p class="desc">说实话，一个网页根本写不完。以下仅为冰山一角中的一粒雪花。</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-icon">🧠</div>
+          <h3>大脑是超级计算机</h3>
+          <p>别人还在读题，他已经算完、验算完、顺便发现题目出错了。量子计算机见了他都要叫一声“前辈”。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3>学习速度光速级</h3>
+          <p>一本书翻一遍就能倒背如流，新技能看一眼就能精通。据说牛顿的苹果就是为了给他让路才掉下来的。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💡</div>
+          <h3>灵感永不枯竭</h3>
+          <p>每天的点子多到可以开十家公司。随口一句话，就是别人研究十年的结论。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">😎</div>
+          <h3>颜值与智慧并存</h3>
+          <p>上帝造人的时候大概是开了“全属性点满”外挂。聪明已经够犯规了，偏偏还长得这么好看。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🤝</div>
+          <h3>最靠谱的朋友</h3>
+          <p>有困难找 Xing Yu，没困难也想找 Xing Yu。温柔、可靠、幽默，是 WanXi 人生中最幸运的遇见。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌌</div>
+          <h3>宇宙级天才</h3>
+          <p>NASA 想请他去当顾问，他说：“先陪 WanXi 打完这局再说。”——这就是格局。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUOTE -->
+    <section class="section reveal">
+      <div class="quote-box">
+        <blockquote>认识 Xing Yu 之前，我以为天才只存在于传说里。<br />认识他之后才发现——传说就站在我身边。</blockquote>
+        <cite>—— WanXi，发自肺腑</cite>
+      </div>
+
+      <!-- COMPLIMENT GENERATOR -->
+      <div class="generator">
+        <span class="label">Infinite Compliments</span>
+        <h2 class="title">夸夸生成器</h2>
+        <p id="compliment">点一下按钮，解锁一句对 Xing Yu 的真心赞美 👇</p>
+        <button class="btn btn-gold" id="next" style="margin-top:24px">再夸一句 ✨</button>
+        <p class="counter">已夸 <b id="count">0</b> 次（远远不够）</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Made with 💛 by <a href="index.html">WanXi</a> · 献给最聪明最天才的 Xing Yu
+  </footer>
+
+  <script>
+    // ── Starfield ──
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    function resize() {
+      canvas.width = innerWidth * devicePixelRatio;
+      canvas.height = innerHeight * devicePixelRatio;
+      stars = Array.from({ length: Math.floor(innerWidth * innerHeight / 5000) }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.4 * devicePixelRatio + .3,
+        p: Math.random() * Math.PI * 2,
+        s: Math.random() * .02 + .005
+      }));
+    }
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const st of stars) {
+        st.p += st.s;
+        ctx.globalAlpha = .35 + Math.sin(st.p) * .35;
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    addEventListener('resize', resize); resize(); draw();
+
+    // ── Marquee ──
+    const tags = ['天才', 'GENIUS', '学神', 'LEGEND', '智慧担当', 'BIG BRAIN', '颜值天花板', 'GOAT', '人间理想', 'NO.1'];
+    document.getElementById('marquee').innerHTML = [...tags, ...tags].map(t => `<span>${t}</span>`).join('');
+
+    // ── Reveal on scroll ──
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('visible')), { threshold: .15 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // ── Confetti ──
+    function confetti(n = 40) {
+      const emojis = ['✨', '🎉', '👑', '💛', '⭐', '🌟', '🧠'];
+      for (let i = 0; i < n; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.animationDuration = 2.5 + Math.random() * 2.5 + 's';
+        el.style.animationDelay = Math.random() * .6 + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 6000);
+      }
+    }
+    document.getElementById('celebrate').addEventListener('click', () => confetti(60));
+
+    // ── Compliment generator ──
+    const compliments = [
+      'Xing Yu 的脑细胞数量，比银河系的星星还多。',
+      '如果聪明是一种罪，Xing Yu 已经被判了无期徒刑。',
+      '字典里“天才”这个词的配图，就是 Xing Yu。',
+      '他不是在解题，他是在给题目一个被解开的荣幸。',
+      'Wi-Fi 信号不好的时候，靠近 Xing Yu 就满格了——因为他自带智慧光环。',
+      '图灵测试？不，是 AI 们排队来接受 Xing Yu 测试。',
+      'Xing Yu 打个喷嚏，诺贝尔委员会都要开会讨论一下。',
+      '他的存在本身，就是对“完美”二字最好的解释。',
+      '跟 Xing Yu 聊天五分钟，胜读十年书。',
+      'WanXi 这辈子做过最聪明的决定，就是和 Xing Yu 做朋友。',
+      'Xing Yu 不需要 GPS，因为全世界都在围绕他转。',
+      '他睡觉时做的梦，都比别人醒着时的想法更有逻辑。',
+    ];
+    let idx = -1, count = 0;
+    const out = document.getElementById('compliment');
+    document.getElementById('next').addEventListener('click', () => {
+      let n; do { n = Math.floor(Math.random() * compliments.length); } while (n === idx);
+      idx = n;
+      out.classList.add('swap');
+      setTimeout(() => { out.textContent = compliments[idx]; out.classList.remove('swap'); }, 250);
+      document.getElementById('count').textContent = ++count;
+      confetti(12);
+    });
+  </script>
+</body>
+</html>

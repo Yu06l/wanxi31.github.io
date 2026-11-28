@@ -83,6 +83,23 @@ body {
 .nav-links a:hover { color: var(--grad-1); }
 .nav-links a:hover::after { transform: scaleX(1); }
 
+/* Special nav pill — Xing Yu */
+.nav-links a.nav-special {
+  padding: 6px 16px; border-radius: 99px;
+  background: linear-gradient(90deg, #ffe29a, #ffd166, #ffb347, #ffd166);
+  background-size: 200% 100%;
+  color: #3a2600; font-weight: 700;
+  box-shadow: 0 4px 14px rgba(255,179,71,.4);
+  animation: navShimmer 4s linear infinite;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.nav-links a.nav-special::after { display: none; }
+.nav-links a.nav-special:hover {
+  color: #3a2600; transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 8px 22px rgba(255,179,71,.55);
+}
+@keyframes navShimmer { to { background-position: 200% 0; } }
+
 .hamburger {
   display: none; flex-direction: column; gap: 5px;
   background: none; border: none; cursor: pointer; padding: 4px;
