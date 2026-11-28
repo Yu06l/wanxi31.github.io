@@ -290,6 +290,78 @@ body {
 }
 
 /* ============================================================
+   GAMES
+   ============================================================ */
+.games { background: var(--clr-bg); }
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.game-card {
+  display: flex; align-items: center; gap: 20px;
+  background: var(--clr-surface);
+  border: 2px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  text-decoration: none; color: inherit;
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  position: relative; overflow: hidden;
+}
+.game-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--gradient-soft);
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.game-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--grad-1);
+}
+.game-card:hover::before { opacity: 1; }
+
+.game-card-icon {
+  font-size: 3rem; flex-shrink: 0;
+  width: 72px; height: 72px;
+  background: var(--gradient-soft);
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(108,99,255,.15);
+  position: relative; z-index: 1;
+  transition: transform var(--transition);
+}
+.game-card:hover .game-card-icon { transform: scale(1.1) rotate(-5deg); }
+
+.game-card-body { flex: 1; position: relative; z-index: 1; }
+
+.game-card-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.2rem; font-weight: 700; margin-bottom: 6px;
+}
+.game-card-desc {
+  font-size: .88rem; color: var(--clr-muted); line-height: 1.6; margin-bottom: 12px;
+}
+.game-card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag {
+  font-size: .75rem; font-weight: 600;
+  background: var(--clr-bg);
+  border: 1px solid var(--clr-border);
+  color: var(--clr-muted);
+  padding: 3px 10px; border-radius: 99px;
+}
+
+.game-card-arrow {
+  color: var(--grad-1); flex-shrink: 0;
+  position: relative; z-index: 1;
+  transition: transform var(--transition);
+}
+.game-card:hover .game-card-arrow { transform: translateX(5px); }
+
+/* ============================================================
    CONTACT
    ============================================================ */
 .contact { background: var(--clr-surface); }
